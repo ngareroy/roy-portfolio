@@ -11,7 +11,7 @@
 window.PORTFOLIO = {
   "meta": {
     "schema": 1,
-    "updated": "2026-11-27"
+    "updated": "2026-12-09"
   },
   "settings": {
     "siteUrl": "https://ngareroy.github.io/roy-portfolio/",
@@ -1032,21 +1032,9 @@ window.PORTFOLIO = {
             ]
           },
           {
-            "id": "network-setup",
-            "name": "Office network & Wi-Fi setup",
-            "price": 8000,
-            "unit": "labour",
-            "from": true,
-            "popular": false,
-            "addon": false,
-            "turnaround": "1–3 days",
-            "service": "it-support",
-            "includes": ["Router and access point setup", "Secure Wi-Fi and guest network", "Equipment billed at cost"]
-          },
-          {
             "id": "it-plan",
             "name": "Monthly IT support plan",
-            "price": 12000,
+            "price": 15000,
             "unit": "per month",
             "from": true,
             "popular": true,
@@ -1058,7 +1046,8 @@ window.PORTFOLIO = {
               "Monthly on-site check-up",
               "Priority remote and on-site support",
               "Backup and antivirus monitoring"
-            ]
+            ],
+            "options": []
           }
         ]
       },
@@ -1123,7 +1112,8 @@ window.PORTFOLIO = {
             "addon": false,
             "turnaround": "1–2 weeks",
             "service": "websites",
-            "includes": ["Modern, mobile-first redesign", "Clearer page structure", "Speed and SEO improvements"]
+            "includes": ["Modern, mobile-first redesign", "Clearer page structure", "Speed and SEO improvements"],
+            "options": []
           },
           {
             "id": "web-app",
@@ -1139,12 +1129,13 @@ window.PORTFOLIO = {
               "Requirements and workflow mapping",
               "Database design and role-based logins",
               "Testing, deployment and documentation"
-            ]
+            ],
+            "options": []
           },
           {
             "id": "maintenance",
             "name": "Website maintenance plan",
-            "price": 3500,
+            "price": 4500,
             "unit": "per month",
             "from": true,
             "popular": false,
@@ -1156,7 +1147,8 @@ window.PORTFOLIO = {
               "Backups and security updates",
               "Uptime monitoring",
               "Monthly check-up report"
-            ]
+            ],
+            "options": []
           }
         ]
       },
@@ -1215,7 +1207,8 @@ window.PORTFOLIO = {
               "Links parents with the school transport section",
               "Tracks learners' journeys",
               "In development: get in touch to register your interest"
-            ]
+            ],
+            "options": []
           },
           {
             "id": "sms-migration",
@@ -1227,7 +1220,8 @@ window.PORTFOLIO = {
             "addon": true,
             "turnaround": "Depends on volume",
             "service": "school-systems",
-            "includes": ["Cleaning and structuring records", "Import and verification"]
+            "includes": ["Cleaning and structuring records", "Import and verification"],
+            "options": []
           },
           {
             "id": "sms-support",
@@ -1251,7 +1245,7 @@ window.PORTFOLIO = {
           {
             "id": "starter-pack",
             "name": "Online presence starter pack",
-            "price": 22000,
+            "price": 24000,
             "unit": "one-off",
             "from": true,
             "popular": false,
@@ -1264,19 +1258,21 @@ window.PORTFOLIO = {
               "Google Business Profile",
               "Two social media pages",
               "Domain and hosting billed at cost"
-            ]
+            ],
+            "options": []
           },
           {
             "id": "google-business",
             "name": "Google Business Profile setup",
-            "price": 3000,
+            "price": 5000,
             "unit": "one-off",
             "from": false,
             "popular": false,
             "addon": false,
             "turnaround": "1–2 days",
             "service": "business-online",
-            "includes": ["Profile creation and verification", "Photos, hours and services", "Map listing"]
+            "includes": ["Profile creation and verification", "Photos, hours and services", "Map listing"],
+            "options": []
           },
           {
             "id": "social-setup",
@@ -1288,7 +1284,8 @@ window.PORTFOLIO = {
             "addon": false,
             "turnaround": "1–2 days",
             "service": "business-online",
-            "includes": ["Facebook, Instagram, LinkedIn or TikTok", "Profile images, bio and links"]
+            "includes": ["Facebook, Instagram, LinkedIn or TikTok", "Profile images, bio and links"],
+            "options": []
           },
           {
             "id": "professional-email",
@@ -1336,19 +1333,21 @@ window.PORTFOLIO = {
               "Email, calendar, Drive and Docs",
               "Sharing and permissions",
               "Hands-on practice with your own accounts"
-            ]
+            ],
+            "options": []
           },
           {
             "id": "seo-setup",
             "name": "SEO setup",
-            "price": 8000,
+            "price": 10000,
             "unit": "one-off",
             "from": true,
             "popular": false,
             "addon": false,
             "turnaround": "3–5 days",
             "service": "business-online",
-            "includes": ["Search Console and analytics", "Sitemap and on-page fixes", "Google Business Profile link-up"]
+            "includes": ["Search Console and analytics", "Sitemap and on-page fixes", "Google Business Profile link-up"],
+            "options": []
           },
           {
             "id": "domain-registration",
@@ -1463,7 +1462,8 @@ window.PORTFOLIO = {
             "addon": false,
             "turnaround": "3–7 days",
             "service": "data-analysis",
-            "includes": ["Excel or Google Sheets dashboard", "Automated summaries"]
+            "includes": ["Excel or Google Sheets dashboard", "Automated summaries"],
+            "options": []
           },
           {
             "id": "ai-setup",
@@ -1554,7 +1554,8 @@ window.PORTFOLIO = {
             "addon": false,
             "turnaround": "1–2 weeks",
             "service": "ux-testing",
-            "includes": ["User flows and wireframes", "High-fidelity screens", "Clickable prototype"]
+            "includes": ["User flows and wireframes", "High-fidelity screens", "Clickable prototype"],
+            "options": []
           },
           {
             "id": "qa-round",
