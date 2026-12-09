@@ -1684,10 +1684,12 @@
     loadAnalytics();
   }
   /* Cloudflare Web Analytics (settings.analytics.cloudflareToken): cookie-free visit counts. Not in the
-     editor preview or when the site is opened from disk. */
+     editor preview, from disk, or on this computer (npm run serve, the tests), so only real visits count.
+     window.__RN_ANALYTICS_LOCAL = true lets a test check the script on a local server. */
   function loadAnalytics() {
     var token = (C.settings.analytics || {}).cloudflareToken;
-    if (!token || PREVIEW || location.protocol === 'file:' || document.querySelector('script[data-cf-beacon]')) return;
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname) && !window.__RN_ANALYTICS_LOCAL;
+    if (!token || PREVIEW || local || location.protocol === 'file:' || document.querySelector('script[data-cf-beacon]')) return;
     var s = document.createElement('script');
     s.defer = true;
     s.src = 'https://static.cloudflareinsights.com/beacon.min.js';

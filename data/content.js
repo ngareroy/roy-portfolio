@@ -38,8 +38,8 @@ window.PORTFOLIO = {
       "branch": "main"
     },
     "analytics": {
-      "cloudflareToken": "",
-      "googleVerification": ""
+      "cloudflareToken": "2805642e900f471ea16715f78f4f24bc",
+      "googleVerification": "cg1U3LMNMX08YuMNhyYH4yXQ80KqRGixhDZcLvq9yi4"
     }
   },
   "profile": {
@@ -85,7 +85,7 @@ window.PORTFOLIO = {
       { "value": "Since 2023", "label": "ICT Administrator & IT Support at The Learning Hub School" },
       { "value": "ISO 27001", "label": "Information Security Associate" },
       { "value": "BSc", "label": "Computer Security and Forensics" },
-      { "value": "2", "label": "Company profiles and Website Design & Maintanance" }
+      { "value": "2", "label": "Company profiles and Website Design & Maintenance" }
     ],
     "focusAreas": [
       "IT support & troubleshooting",
