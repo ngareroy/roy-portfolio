@@ -46,6 +46,7 @@
       lede: 'Your name, headline, about text and contact details. They appear across the whole site and on your CV.',
       fields: [
         { row: [{ k: 'profile.name', t: 'text', label: 'Display name', req: true, help: 'Shown in the header and the big hero.' }, { k: 'profile.fullName', t: 'text', label: 'Full name on your CV' }] },
+        { k: 'profile.otherNames', t: 'tags', label: 'Other names you are known by', help: 'Optional, e.g. Roy Ngare. Shown under your name and in the data search engines read, so people searching these names find you.' },
         { k: 'profile.title', t: 'text', label: 'Job title', help: 'For example: ICT Administrator & Web Systems Developer' },
         { k: 'profile.headline', t: 'textarea', rows: 2, label: 'Headline', help: 'The big sentence at the top of your profile. One or two lines works best.' },
         { k: 'profile.intro', t: 'textarea', rows: 2, label: 'Short intro under the headline' },
@@ -180,11 +181,13 @@
         { k: 'share.quote', t: 'textarea', rows: 3, label: 'Quote form' },
         { k: 'share.projects', t: 'textarea', rows: 3, label: 'Projects' }
       ] },
-    { id: 'settings', label: 'Settings', route: '#/', keys: ['settings.siteUrl', 'settings.cvSiteUrl', 'settings.accent', 'settings.defaultTheme', 'settings.form', 'settings.editor'],
+    { id: 'settings', label: 'Settings', route: '#/', keys: ['settings.siteUrl', 'settings.cvSiteUrl', 'settings.analytics', 'settings.accent', 'settings.defaultTheme', 'settings.form', 'settings.editor'],
       lede: 'Site address, colours, where quote requests go and how this editor saves.',
       fields: [
         { k: 'settings.siteUrl', t: 'url', label: 'Your site address', help: 'e.g. https://roynyamiaka.netlify.app or https://yourname.github.io/portfolio/. Used for share links, QR codes and social previews.' },
         { k: 'settings.cvSiteUrl', t: 'url', label: 'CV site address (for employers)', help: 'e.g. https://yourname.github.io/. The CV site shows your CV, skills and projects without prices; it reads its content from this site. Leave empty if you only have one site.' },
+        { k: 'settings.analytics.cloudflareToken', t: 'text', label: 'Cloudflare Web Analytics token', help: 'Optional. From Cloudflare → Web Analytics → your site → the token in the JS snippet. Counts visits without cookies.' },
+        { k: 'settings.analytics.googleVerification', t: 'text', label: 'Google Search Console code', help: 'Optional. The content="…" value of Search Console’s HTML-tag verification. Proves to Google that you own the site.' },
         { k: 'settings.accent', t: 'color', label: 'Accent colour', help: 'Text on and around the colour adjusts automatically to stay readable.' },
         { k: 'settings.defaultTheme', t: 'select', label: 'Default theme', options: [['auto', 'Follow the visitor’s device'], ['light', 'Light'], ['dark', 'Dark']] },
         { group: 'Quote form' },
@@ -1270,6 +1273,7 @@
     d.settings.currency = d.settings.currency || { code: 'KES', usdRate: 129, showUsdToggle: true };
     d.settings.form = d.settings.form || { provider: 'formsubmit', email: '' };
     d.settings.editor = d.settings.editor || { mode: 'github', owner: '', repo: '', branch: 'main' };
+    d.settings.analytics = d.settings.analytics || { cloudflareToken: '', googleVerification: '' };
     delete d.settings.editor.token;
     d.profile = d.profile || {};
     d.profile.availability = d.profile.availability || { status: 'available', label: '' };

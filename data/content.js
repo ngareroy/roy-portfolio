@@ -36,11 +36,16 @@ window.PORTFOLIO = {
       "owner": "ngareroy",
       "repo": "roy-portfolio",
       "branch": "main"
+    },
+    "analytics": {
+      "cloudflareToken": "",
+      "googleVerification": ""
     }
   },
   "profile": {
     "name": "Roy Nyamiaka",
     "fullName": "Royallans Nyamiaka",
+    "otherNames": ["Roy Ngare"],
     "title": "ICT Administrator, Web Developer & Graphic Designer",
     "headline": "I keep networks, servers, devices and users running: hands-on IT administration and support, backed by {years}+ years of professional experience.",
     "intro": "Based in Malindi, Kenya. Open to relocating, and to remote work.",

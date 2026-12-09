@@ -246,21 +246,42 @@
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     return u.replace(/\/?(index\.html)?$/i, '/');
   }
+  /* "Royallans (Roy) Nyamiaka" when the full name and the short name share the surname; otherwise the name. */
+  function displayName(p) {
+    p = p || {};
+    var full = String(p.fullName || '').trim(), short = String(p.name || '').trim();
+    if (full && short && full !== short) {
+      var f = full.split(/\s+/), s = short.split(/\s+/);
+      if (f.length > 1 && s.length > 1 && f[f.length - 1] === s[s.length - 1] && f[0] !== s[0]) {
+        return f.slice(0, -1).join(' ') + ' (' + s.slice(0, -1).join(' ') + ') ' + f[f.length - 1];
+      }
+      return full;
+    }
+    return short || full;
+  }
+  /* Other names the person is known by (profile.otherNames), e.g. "Roy Ngare". */
+  function otherNames(p) {
+    var seen = {};
+    return (Array.isArray(p && p.otherNames) ? p.otherNames : []).map(function (n) { return String(n || '').trim(); })
+      .filter(function (n) { var k = n.toLowerCase(); if (!n || seen[k] || n === p.name || n === p.fullName) return false; seen[k] = 1; return true; });
+  }
+  function akaSuffix(p) { var o = otherNames(p); return o.length ? ', also known as ' + o.join(' and ') : ''; }
   function pageInfo(key, c) {
     var p = c.profile || {};
     var title = p.title || '';
+    var who = displayName(p);
     var info = {
       profile: {
-        title: p.name + (title ? ' · ' + title : ''),
-        description: fill(p.headline || '', c) + (p.intro ? ' ' + fill(p.intro, c) : '')
+        title: who + (title ? ' · ' + title : ''),
+        description: who + akaSuffix(p) + '. ' + fill(p.headline || '', c) + (p.intro ? ' ' + fill(p.intro, c) : '')
       },
       projects: {
         title: 'Projects · ' + p.name,
         description: fill((c.share && c.share.projects) || 'Projects delivered and in progress.', c).replace(/:\s*$/, '.')
       },
       cv: {
-        title: (p.fullName || p.name) + ' · CV',
-        description: 'CV of ' + (p.fullName || p.name) + ', ' + title + '. ' + yearsSince(p.careerStart) + '+ years of experience. ' + (p.location || '')
+        title: who + ' · CV',
+        description: 'CV of ' + who + akaSuffix(p) + ', ' + title + '. ' + yearsSince(p.careerStart) + '+ years of experience. ' + (p.location || '')
       },
       rates: {
         title: 'Rate card · ' + p.name,
@@ -303,7 +324,49 @@
       out.splice(3, 0, '<link rel="canonical" href="' + esc(url) + '">');
       out.push('<meta property="og:url" content="' + esc(url) + '">');
     }
+    // Google Search Console ownership check (Settings → Search Console code), on the home page only.
+    var gv = ((c.settings && c.settings.analytics) || {}).googleVerification;
+    if (gv && key === 'profile' && !depth) out.push('<meta name="google-site-verification" content="' + esc(gv) + '">');
+    // Who this page is about, for search engines (schema.org Person on a ProfilePage).
+    if (key === 'profile' || key === 'cv') out.push('<script type="application/ld+json">' + JSON.stringify(profileJsonLd(c, url)).replace(/</g, '\\u003c') + '</script>');
     return out.join('\n    ');
+  }
+  /* schema.org data about Roy: names (including other names), job, place, employer, school, skills and
+     profiles. The CV site's address is his main page, so it is the person's @id on both sites. */
+  function personJsonLd(c) {
+    var p = c.profile || {}, s = c.settings || {};
+    var home = normBase(s.cvSiteUrl) || normBase(s.siteUrl);
+    var names = [p.name, displayName(p)].concat(otherNames(p)).filter(function (n, i, a) { return n && n !== (p.fullName || p.name) && a.indexOf(n) === i; });
+    var loc = String(p.location || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var current = (c.experience || []).filter(function (r) { return r && !r.end && r.org; });
+    var skills = [];
+    (c.skills || []).forEach(function (g) { (g.items || []).forEach(function (x) { if (skills.length < 30 && skills.indexOf(x) < 0) skills.push(x); }); });
+    var same = (p.socials || []).map(function (x) { return x && x.url; }).filter(Boolean);
+    [normBase(s.siteUrl), normBase(s.cvSiteUrl)].forEach(function (u) { if (u && u !== home && same.indexOf(u) < 0) same.push(u); });
+    var person = { '@type': 'Person', name: p.fullName || p.name };
+    if (home) { person['@id'] = home + '#person'; person.url = home; }
+    if (names.length) person.alternateName = names;
+    if (p.title) person.jobTitle = p.title;
+    if (p.headline) person.description = fill(p.headline, c);
+    if (p.email) person.email = 'mailto:' + p.email;
+    if (p.phone) person.telephone = p.phone;
+    if (loc.length) {
+      person.address = { '@type': 'PostalAddress', addressLocality: loc[0], addressCountry: loc[loc.length - 1] };
+      if (loc.length > 2) person.address.addressRegion = loc[1];
+    }
+    if (p.photo && home) person.image = home + p.photo;
+    if (current.length) person.worksFor = current.map(function (r) { return { '@type': 'Organization', name: r.org }; });
+    var schools = (c.education || []).map(function (e) { return e && e.institution; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+    if (schools.length) person.alumniOf = schools.map(function (n) { return { '@type': 'EducationalOrganization', name: n }; });
+    if (skills.length) person.knowsAbout = skills;
+    if (same.length) person.sameAs = same;
+    return person;
+  }
+  function profileJsonLd(c, url) {
+    var out = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: personJsonLd(c) };
+    if (url) out.url = url;
+    if (c.meta && c.meta.updated) out.dateModified = c.meta.updated;
+    return out;
   }
   function replaceBlock(html, name, inner) {
     var re = new RegExp('(<!-- ' + name + ':START -->)[\\s\\S]*?(<!-- ' + name + ':END -->)');
@@ -336,16 +399,24 @@
     ].join('\n');
   }
 
+  /* The no-JavaScript version of the home page: also the plain text that crawlers which do not run
+     JavaScript read, so it carries the names, headline and About text. */
   function noscriptHtml(c, variant) {
     var p = c.profile || {};
+    var aka = otherNames(p);
+    var summary = (Array.isArray(p.summary) ? p.summary : []).map(function (x) { return '                <p>' + esc(fill(x, c)) + '</p>'; });
     return [
       '<section class="wrap" style="padding:48px 20px">',
-      '                <h1>' + esc(p.name || '') + '</h1>',
+      '                <h1>' + esc(displayName(p)) + '</h1>',
+      aka.length ? '                <p>Also known as ' + esc(aka.join(' and ')) + '</p>' : '',
       '                <p>' + esc([p.title, p.location].filter(Boolean).join(' · ')) + '</p>',
+      p.headline ? '                <p>' + esc(fill(p.headline, c)) + '</p>' : '',
+      p.intro ? '                <p>' + esc(fill(p.intro, c)) + '</p>' : ''
+    ].concat(summary).concat([
       '                <p>' + (p.email ? 'Email: <a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '') + (p.phone ? ' · Phone: ' + esc(p.phone) : '') + '</p>',
       '                <p>Please enable JavaScript to see the full ' + (variant === 'employer' ? 'profile and CV' : 'portfolio, CV and rate card') + '.</p>',
       '            </section>'
-    ].join('\n');
+    ]).filter(Boolean).join('\n');
   }
   /* Update the generated parts of index.html (social preview tags + no-JS fallback).
      opts.site (build only) is written between the SITE-CONFIG markers as window.RN_SITE, e.g. the CV site's
@@ -503,7 +574,7 @@
     parseMonth: parseMonth, monthLabel: monthLabel, periodLabel: periodLabel, durationLabel: durationLabel, monthsBetween: monthsBetween,
     yearsSince: yearsSince, fill: fill, num: num, money: money,
     pretty: pretty, serializeContent: serializeContent, parseContentJs: parseContentJs,
-    PAGES: PAGES, normBase: normBase, pageInfo: pageInfo, metaTags: metaTags, replaceBlock: replaceBlock, sharePage: sharePage,
+    PAGES: PAGES, normBase: normBase, pageInfo: pageInfo, displayName: displayName, otherNames: otherNames, personJsonLd: personJsonLd, metaTags: metaTags, replaceBlock: replaceBlock, sharePage: sharePage,
     noscriptHtml: noscriptHtml, updateIndexHtml: updateIndexHtml,
     skillIndex: skillIndex, serviceFromPrice: serviceFromPrice, rateItems: rateItems,
     rateChoices: rateChoices, rateDisplayPrice: rateDisplayPrice, hasOptions: hasOptions,

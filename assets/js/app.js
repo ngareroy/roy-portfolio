@@ -179,7 +179,7 @@
     c.profile = c.profile || {};
     var p = c.profile;
     if (p.focusAreas == null && p.marquee != null) p.focusAreas = p.marquee;
-    ['summary', 'workModes', 'languages', 'socials', 'facts', 'focusAreas', 'highlights', 'workedWith', 'additional'].forEach(function (k) { p[k] = arr(p[k]); });
+    ['summary', 'otherNames', 'workModes', 'languages', 'socials', 'facts', 'focusAreas', 'highlights', 'workedWith', 'additional'].forEach(function (k) { p[k] = arr(p[k]); });
     p.availability = p.availability || {};
     ['serviceGroups', 'services', 'skills', 'projects', 'experience', 'education', 'certifications', 'testimonials'].forEach(function (k) { c[k] = arr(c[k]); });
     c.services.forEach(function (s) { s.deliverables = arr(s.deliverables); s.tags = arr(s.tags); s.skills = arr(s.skills); });
@@ -367,11 +367,11 @@
   }
   function setTitle(r) {
     var p = C.profile, t;
-    if (r.name === 'home') t = p.name + ' · ' + (p.title || '');
+    if (r.name === 'home') t = RN.displayName(p) + ' · ' + (p.title || '');
     else if (r.name === 'services') t = 'Services · ' + p.name;
     else if (r.name === 'projects' && r.id) { var pr = byId(C.projects, r.id); t = (pr ? pr.title : 'Project') + ' · ' + p.name; }
     else if (r.name === 'projects') t = 'Projects · ' + p.name;
-    else if (r.name === 'cv') t = (p.fullName || p.name) + ' · CV';
+    else if (r.name === 'cv') t = RN.displayName(p) + ' · CV';
     else if (r.name === 'rates') t = (EMPLOYER ? 'Freelance rates · ' : 'Rate card · ') + p.name;
     else if (r.name === 'quote') t = (EMPLOYER ? 'Contact · ' : 'Request a quote · ') + p.name;
     else t = 'Page not found · ' + p.name;
@@ -441,6 +441,18 @@
     return hero() + facts() + about() + servicesHome() + projectsHome() + skillsSection() +
       experienceHome() + ratesTeaser() + testimonials() + ctaBand();
   };
+  /* The other names Roy is known by, under his name: the hero shows the full name too, the CV (headed by
+     the full name) shows the short one. Search engines give weight to names that are visible on the page. */
+  function akaLine(p, cls) {
+    var shown = cls === 'cv__aka' ? (p.fullName || p.name) : p.name;
+    var names = [p.fullName, p.name].filter(function (n, i, a) { return n && n !== shown && a.indexOf(n) === i; });
+    var aka = RN.otherNames(p);
+    if (!names.length && !aka.length) return '';
+    var text = cls === 'cv__aka'
+      ? 'Also known as ' + names.concat(aka).join(' and ')
+      : names.join(' · ') + (aka.length ? (names.length ? ' · ' : '') + 'also known as ' + aka.join(' and ') : '');
+    return '<p class="' + cls + '">' + e(text) + '</p>';
+  }
   function contactRows() {
     var p = C.profile, out = '';
     if (p.whatsapp || p.phone) out += '<a class="qc" href="' + e(waLink('Hi ' + RN.firstName(p.name) + ', ')) + '" target="_blank" rel="noopener">' + icon('chat') + '<span><span class="qc__label">WhatsApp</span><span class="qc__val">' + e(p.phone) + '</span></span>' + icon('arrowUpRight') + '</a>';
@@ -453,7 +465,7 @@
     return '<section class="hero" aria-labelledby="hero-name"><div class="wrap hero__in">' +
       '<div class="hero__main">' +
       (av.label ? '<p class="status status--' + e(av.status || 'available') + '"><span class="dot"></span>' + ef(av.label) + '</p>' : '') +
-      '<h1 class="hero__name" id="hero-name">' + e(p.name) + '</h1>' +
+      '<h1 class="hero__name" id="hero-name">' + e(p.name) + '</h1>' + akaLine(p, 'hero__aka') +
       (p.title ? '<p class="hero__title">' + e(p.title) + '</p>' : '') +
       '<p class="hero__lede">' + ef(p.headline) + '</p>' +
       ((p.intro || p.location) ? '<p class="hero__sub">' + icon('pin') + '<span>' + ef(p.intro || p.location) + '</span></p>' : '') +
@@ -794,7 +806,7 @@
     var p = C.profile;
     // A CV is for employers, so it links to the CV site (no rates); the freelance site is the fallback.
     var site = RN.normBase(C.settings.cvSiteUrl || C.settings.siteUrl);
-    var head = '<header class="cv__head"><div><h1 class="cv__name">' + e(p.fullName || p.name) + '</h1>' +
+    var head = '<header class="cv__head"><div><h1 class="cv__name">' + e(p.fullName || p.name) + '</h1>' + akaLine(p, 'cv__aka') +
       '<p class="cv__title">' + e(p.title) + '</p></div>' +
       '<ul class="cv__contact">' +
       (p.email ? '<li><a href="mailto:' + e(p.email) + '">' + e(p.email) + '</a>' + icon('mail') + '</li>' : '') +
@@ -1669,6 +1681,18 @@
     applyAccent();
     renderChrome();
     route();
+    loadAnalytics();
+  }
+  /* Cloudflare Web Analytics (settings.analytics.cloudflareToken): cookie-free visit counts. Not in the
+     editor preview or when the site is opened from disk. */
+  function loadAnalytics() {
+    var token = (C.settings.analytics || {}).cloudflareToken;
+    if (!token || PREVIEW || location.protocol === 'file:' || document.querySelector('script[data-cf-beacon]')) return;
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({ token: String(token) }));
+    document.head.appendChild(s);
   }
   function showFatal(err) {
     $app.innerHTML = '<section class="boot"><div><div class="boot__mark" style="animation:none"></div><h1 style="font-size:2rem;margin-bottom:10px">The site content could not load</h1>' +

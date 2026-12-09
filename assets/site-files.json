@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-27",
+ "generated": "2026-12-09",
  "files": [
   ".nojekyll",
   "404.html",
@@ -31,6 +31,7 @@
   "projects/index.html",
   "quote/index.html",
   "rates/index.html",
-  "robots.txt"
+  "robots.txt",
+  "sitemap.xml"
  ]
 }
